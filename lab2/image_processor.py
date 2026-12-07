@@ -18,10 +18,10 @@ def parse_matrix(text_str, dtype=np.float32):
     return np.array(matrix, dtype=dtype)
 
 
-def apply_morphology(img, op_name, kernel_str):
+def apply_morphology(img, op_type, kernel_str):
     arr = pil_to_cv(img)
+    gray = cv2.cvtColor(arr, cv2.COLOR_RGB2GRAY)
     kernel = parse_matrix(kernel_str, dtype=np.uint8)
-
     ops = {
         "erosion": cv2.MORPH_ERODE,
         "dilation": cv2.MORPH_DILATE,
@@ -29,12 +29,11 @@ def apply_morphology(img, op_name, kernel_str):
         "closing": cv2.MORPH_CLOSE,
         "gradient": cv2.MORPH_GRADIENT,
         "tophat": cv2.MORPH_TOPHAT,
-        "blackhat": cv2.MORPH_BLACKHAT
+        "blackhat": cv2.MORPH_BLACKHAT,
     }
-
-    op_code = ops.get(op_name)
-    res = cv2.morphologyEx(arr, op_code, kernel)
-    return cv_to_pil(res)
+    res = cv2.morphologyEx(gray, ops[op_type], kernel)
+    res_rgb = cv2.cvtColor(res, cv2.COLOR_GRAY2RGB)
+    return cv_to_pil(res_rgb)
 
 
 def sharpen_img(img):
